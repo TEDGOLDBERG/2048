@@ -153,17 +153,23 @@
 
   .title {
     margin: 0;
-    font-size: clamp(32px, 8.5vw, 44px);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1;
+    font-size: clamp(34px, 8.5vw, 44px);
+    font-weight: 900;
+    letter-spacing: -0.045em;
+    line-height: 0.96;
   }
 
   .subtitle {
-    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 11.5px;
     font-weight: 600;
     color: var(--muted);
-    margin-top: 4px;
+    margin-top: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--border);
     font-variant-numeric: tabular-nums;
   }
 
@@ -174,18 +180,18 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 6px 12px;
-    min-width: 72px;
+    border-radius: 15px;
+    padding: 7px 13px;
+    min-width: 76px;
     text-align: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   }
 
   .score-label {
     font-size: 9.5px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.07em;
     color: var(--muted);
   }
 
@@ -194,6 +200,12 @@
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.16s ease;
+  }
+
+  .score-val.bump {
+    transform: scale(1.14);
+    color: var(--accent);
   }
 
   /* ========================== CONTROLS ========================== */
@@ -203,8 +215,32 @@
     align-items: center;
   }
 
-  .toolbar { justify-content: space-between; gap: 6px; }
-  .tool-group { gap: 5px; }
+  .toolbar { justify-content: space-between; gap: 8px; }
+  .tool-group { gap: 6px; }
+
+  .tool-dock {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+  }
+
+  .tool-dock .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .tool-dock .icon-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
 
   .btn,
   .icon-btn,
@@ -218,7 +254,28 @@
     font-family: inherit;
     font-weight: 700;
     cursor: pointer;
-    transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.15s ease;
+    transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.15s ease;
+  }
+
+  .btn:focus-visible,
+  .icon-btn:focus-visible,
+  .booster-btn:focus-visible,
+  .seg-btn:focus-visible,
+  .pal-btn:focus-visible,
+  .field select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .btn:hover:not(:disabled),
+    .booster-btn:hover:not(:disabled),
+    .pal-btn:hover {
+      border-color: var(--accent);
+    }
+    .tool-dock .icon-btn:hover:not(.active) {
+      background: var(--accent-soft);
+    }
   }
 
   .btn:active:not(:disabled),
@@ -311,12 +368,21 @@
     position: relative;
     width: 100%;
     aspect-ratio: 1 / 1;
-    border-radius: 22px;
+    border-radius: 24px;
     overflow: hidden;
     background: var(--board-bg);
-    box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.24);
     touch-action: none;
-    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    --tilt-rx: 0deg;
+    --tilt-ry: 0deg;
+    transform: perspective(900px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.22s ease-out;
+  }
+
+  .board-frame.tilt-3d {
+    will-change: transform;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.08s linear;
   }
 
   .board-frame.targeting { box-shadow: 0 0 0 3px var(--accent), var(--shadow); }
@@ -436,20 +502,27 @@
 
   .modal {
     width: 100%;
-    max-width: 400px;
+    max-width: 404px;
     max-height: 86dvh;
     overflow-y: auto;
     background: var(--panel-solid);
     border: 1px solid var(--border);
-    border-radius: 22px;
+    border-radius: 24px;
     padding: 18px;
     box-shadow: 0 24px 56px rgba(0, 0, 0, 0.28);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
+    scrollbar-width: thin;
   }
 
-  .modal-head { display: flex; align-items: center; justify-content: space-between; }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
   .modal-head h3 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
 
   .section-label {
@@ -556,9 +629,54 @@
     border-radius: 12px;
   }
 
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+  }
+  .toggle-info { display: flex; flex-direction: column; gap: 2px; }
+  .toggle-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .toggle-sub { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .toggle-btn { min-width: 72px; font-size: 12px; padding: 7px 12px; }
+
+  .gyro-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .gyro-sub-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .cal-btn { width: 100%; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .board-frame, .board-frame.tilt-3d { transform: none !important; will-change: auto !important; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .score-box, .overlay, .modal-backdrop {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+  }
+
   @media (max-width: 380px) {
     .btn { padding: 7px 10px; font-size: 12px; }
-    .score-box { min-width: 64px; padding: 5px 9px; }
+    .icon-btn { width: 30px; height: 30px; }
+    .tool-dock .icon-btn { width: 29px; height: 29px; }
+    .score-box { min-width: 66px; padding: 5px 9px; }
     .score-val { font-size: 17px; }
     .booster-btn { font-size: 11px; padding: 7px 5px; }
   }
@@ -592,7 +710,7 @@
           Назад
         </button>
       </div>
-      <div class="tool-group">
+      <div class="tool-dock" role="group" aria-label="Инструменты и настройки">
         <button id="btn-stats" class="icon-btn" type="button" title="Статистика и история" aria-label="Статистика и история">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
         </button>
@@ -604,6 +722,9 @@
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           <span class="theme-badge" id="theme-badge" aria-hidden="true">A</span>
+        </button>
+        <button id="btn-gyro" class="icon-btn" type="button" title="Гироскоп выключен" aria-label="Переключить гироскоп" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"></circle><ellipse cx="12" cy="12" rx="9" ry="4"></ellipse><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"></ellipse></svg>
         </button>
         <button id="btn-settings" class="icon-btn" type="button" title="Настройки" aria-label="Настройки">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -696,6 +817,36 @@
         <label class="field">Ночная тема с<select id="sel-night-start"></select></label>
       </div>
     </div>
+
+    <div>
+      <div class="section-label">Гироскоп и 3D-эффект</div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Гироскоп</div>
+          <div class="toggle-sub" id="tilt-status">Наклон для ходов и 3D-параллакс</div>
+        </div>
+        <button id="btn-tilt" class="btn toggle-btn" type="button" aria-pressed="false">Выкл</button>
+      </div>
+      <div class="gyro-options" id="gyro-options">
+        <div>
+          <div class="gyro-sub-label">Режим работы</div>
+          <div class="seg-group" id="gyro-mode-group">
+            <button class="seg-btn active" type="button" data-gyro-mode="both">Ходы + 3D</button>
+            <button class="seg-btn" type="button" data-gyro-mode="visual">Только 3D</button>
+            <button class="seg-btn" type="button" data-gyro-mode="control">Только ходы</button>
+          </div>
+        </div>
+        <div>
+          <div class="gyro-sub-label">Чувствительность наклона</div>
+          <div class="seg-group" id="gyro-sens-group">
+            <button class="seg-btn" type="button" data-gyro-sens="low">Низкая<span class="seg-sub">30°</span></button>
+            <button class="seg-btn active" type="button" data-gyro-sens="med">Средняя<span class="seg-sub">22°</span></button>
+            <button class="seg-btn" type="button" data-gyro-sens="high">Высокая<span class="seg-sub">15°</span></button>
+          </div>
+        </div>
+        <button id="btn-gyro-cal" class="btn cal-btn" type="button" disabled>Откалибровать ноль</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -743,14 +894,14 @@
   'use strict';
 
   /* =========================================================================
-   * 2048 — Слоистая модульная архитектура (односторонняя иерархия зависимостей)
+   * 2048 — Строгая 6-слойная архитектура (односторонняя иерархия зависимостей)
    *
-   *   L0 Config      — константы, палитры, раскладки клавиш
-   *   L1 Utils       — чистые функции (время, геометрия линий, DOM-фабрика)
-   *   L2 Domain      — BoardEngine, HintEngine (без DOM, Audio и Storage)
-   *   L3 Services    — StorageService (+миграция), AudioService, ThemeService
-   *   L4 UI / IO     — Renderer (Canvas), InputController, DOMView
-   *   L5 Controller  — App (связывает слои, не лезет в DOM напрямую)
+   *   L0 Config      — неизменяемые константы, палитры, пресеты и раскладки
+   *   L1 Utils       — 100% чистые функции без доступа к DOM и window
+   *   L2 Domain      — BoardEngine, StatsModel, HintEngine (чистая логика)
+   *   L3 Services    — StorageService, AudioService, ThemeService, TiltService
+   *   L4 UI / IO     — Renderer (Canvas), InputController, DOMView (единственный слой DOM)
+   *   L5 Controller  — App (тонкий оркестратор, связывающий слои)
    * ========================================================================= */
 
   // -------------------------------------------------------------------------
@@ -767,6 +918,15 @@
     ANIM_MS: 130,
     HINT_MS: 1400,
     SWIPE_THRESHOLD: 24,
+    TILT_MAX_PARALLAX_DEG: 7,
+    TILT_SENSITIVITIES: ['low', 'med', 'high'],
+    TILT_MODES: ['both', 'visual', 'control'],
+    DEFAULT_GYRO: Object.freeze({ sensitivity: 'med', mode: 'both' }),
+    TILT_PRESETS: {
+      low:  { threshold: 30, reset: 14, cooldown: 500 },
+      med:  { threshold: 22, reset: 10, cooldown: 420 },
+      high: { threshold: 15, reset: 7,  cooldown: 340 }
+    },
     THEME_MODES: ['auto', 'system', 'light', 'dark'],
     PALETTE_IDS: ['classic', 'pastel', 'contrast', 'oled'],
     DIRS: ['up', 'left', 'right', 'down'],
@@ -853,6 +1013,7 @@
   // -------------------------------------------------------------------------
   const Utils = Object.freeze({
     isFiniteNum: (v) => typeof v === 'number' && Number.isFinite(v),
+    clamp: (v, min, max) => Math.min(max, Math.max(min, v)),
     pad2: (n) => String(n).padStart(2, '0'),
     formatDuration(sec) {
       const s = Math.max(0, Math.floor(sec || 0));
@@ -880,13 +1041,7 @@
       bestStreak: 0,
       bestTile: 0,
       history: []
-    }),
-    el(tag, className, text) {
-      const node = document.createElement(tag);
-      if (className) node.className = className;
-      if (text !== undefined) node.textContent = text;
-      return node;
-    }
+    })
   });
 
   // -------------------------------------------------------------------------
@@ -1216,8 +1371,50 @@
     return Object.freeze({ computeBestMove });
   })();
 
+  const createStatsModel = () => {
+    let bests = { 3: 0, 4: 0, 5: 0 };
+    let stats = Utils.createEmptyStats();
+
+    return Object.freeze({
+      importData({ nextBests, nextStats }) {
+        bests = { 3: 0, 4: 0, 5: 0 };
+        if (nextBests && typeof nextBests === 'object') {
+          Config.SUPPORTED_SIZES.forEach((n) => {
+            if (Utils.isFiniteNum(nextBests[n])) bests[n] = nextBests[n];
+          });
+        }
+        stats = nextStats && typeof nextStats === 'object'
+          ? { ...Utils.createEmptyStats(), ...nextStats, history: Array.isArray(nextStats.history) ? nextStats.history.slice() : [] }
+          : Utils.createEmptyStats();
+      },
+      updateBest(size, score) {
+        if (score > (bests[size] || 0)) bests[size] = score;
+        return bests[size] || 0;
+      },
+      getBest: (size) => bests[size] || 0,
+      getBests: () => ({ ...bests }),
+      getStats: () => ({ ...stats, history: stats.history.slice() }),
+      recordGame({ size, score, maxTile, moves, duration, win }) {
+        stats.gamesPlayed += 1;
+        if (win) {
+          stats.wins += 1;
+          stats.winStreak += 1;
+          stats.bestStreak = Math.max(stats.bestStreak, stats.winStreak);
+        } else {
+          stats.winStreak = 0;
+        }
+        stats.bestTile = Math.max(stats.bestTile, maxTile);
+        stats.history.unshift({ size, score, maxTile, moves, duration, win });
+        if (stats.history.length > Config.MAX_HISTORY) stats.history.length = Config.MAX_HISTORY;
+      },
+      resetStats() {
+        stats = Utils.createEmptyStats();
+      }
+    });
+  };
+
   // -------------------------------------------------------------------------
-  // L3 · SERVICES — Storage, Audio, Theme
+  // L3 · SERVICES — Storage, Audio, Theme, Tilt
   // -------------------------------------------------------------------------
   const createStorageService = () => {
     const migrate = (raw) => {
@@ -1227,6 +1424,7 @@
         palette: 'classic',
         schedule: { dayStart: Config.DAY_HOUR, nightStart: Config.NIGHT_HOUR },
         sound: true,
+        gyro: { ...Config.DEFAULT_GYRO },
         bests: { 3: 0, 4: 0, 5: 0 },
         boards: {},
         stats: Utils.createEmptyStats()
@@ -1242,6 +1440,10 @@
         if (Number.isInteger(nightStart) && nightStart >= 0 && nightStart <= 23) out.schedule.nightStart = nightStart;
       }
       if (typeof raw.sound === 'boolean') out.sound = raw.sound;
+      if (raw.gyro && typeof raw.gyro === 'object') {
+        if (Config.TILT_SENSITIVITIES.includes(raw.gyro.sensitivity)) out.gyro.sensitivity = raw.gyro.sensitivity;
+        if (Config.TILT_MODES.includes(raw.gyro.mode)) out.gyro.mode = raw.gyro.mode;
+      }
 
       if (raw.bests && typeof raw.bests === 'object') {
         Config.SUPPORTED_SIZES.forEach((n) => {
@@ -1367,8 +1569,6 @@
       const next = resolveEffective();
       const changed = next !== effective || force;
       effective = next;
-      document.documentElement.setAttribute('data-theme', effective);
-      document.documentElement.setAttribute('data-palette', palette);
       if (changed && onChange) {
         onChange({ mode, palette, effective, label: describe(), schedule: { dayStart, nightStart } });
       }
@@ -1406,6 +1606,200 @@
     });
   };
 
+  const createTiltService = ({ onDir, onTilt, onNoData, isPaused }) => {
+    let active = false;
+    let locked = false;
+    let lastMoveAt = 0;
+    let baseX = null;
+    let baseY = null;
+    let smoothX = 0;
+    let smoothY = 0;
+    let sensitivity = 'med';
+    let mode = 'both';
+    let receivedValid = false;
+    let nullCount = 0;
+    let watchdogId = null;
+
+    const isSupported = () => typeof window.DeviceOrientationEvent === 'function';
+    const needsPermission = () =>
+      isSupported() && typeof window.DeviceOrientationEvent.requestPermission === 'function';
+    const getPreset = () => Config.TILT_PRESETS[sensitivity] || Config.TILT_PRESETS.med;
+
+    const emitZero = () => {
+      smoothX = 0;
+      smoothY = 0;
+      if (onTilt) onTilt({ nx: 0, ny: 0, dir: null, progress: 0, show3d: false, showProgress: false });
+    };
+
+    const clearWatchdog = () => {
+      if (watchdogId !== null) {
+        window.clearTimeout(watchdogId);
+        watchdogId = null;
+      }
+    };
+
+    const getScreenAngle = () => {
+      if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') {
+        return window.screen.orientation.angle;
+      }
+      return typeof window.orientation === 'number' ? window.orientation : 0;
+    };
+
+    const toScreenAxes = (beta, gamma) => {
+      const a = ((getScreenAngle() % 360) + 360) % 360;
+      if (a === 90) return { x: beta, y: -gamma };
+      if (a === 270) return { x: -beta, y: gamma };
+      if (a === 180) return { x: -gamma, y: -beta };
+      return { x: gamma, y: beta };
+    };
+
+    const handleOrientationChange = () => {
+      baseX = null;
+      baseY = null;
+      locked = false;
+      emitZero();
+    };
+
+    const handleOrientation = (e) => {
+      if (!active) return;
+      const beta = e.beta;
+      const gamma = e.gamma;
+      if (!Utils.isFiniteNum(beta) || !Utils.isFiniteNum(gamma)) {
+        nullCount += 1;
+        if (!receivedValid && nullCount >= 2) {
+          stop();
+          if (onNoData) onNoData('Датчик не передаёт данные на этом устройстве');
+        }
+        return;
+      }
+
+      if (!receivedValid) {
+        receivedValid = true;
+        clearWatchdog();
+      }
+
+      if (isPaused()) {
+        if (smoothX !== 0 || smoothY !== 0) emitZero();
+        return;
+      }
+
+      const { x, y } = toScreenAxes(beta, gamma);
+      if (baseX === null || baseY === null) {
+        baseX = x;
+        baseY = y;
+        return;
+      }
+
+      const preset = getPreset();
+      const dx = x - baseX;
+      const dy = y - baseY;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+      const mag = Math.max(absX, absY);
+      const dir = absX > absY ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+
+      const targetNx = Utils.clamp(dx / preset.threshold, -1, 1);
+      const targetNy = Utils.clamp(dy / preset.threshold, -1, 1);
+      smoothX += (targetNx - smoothX) * 0.3;
+      smoothY += (targetNy - smoothY) * 0.3;
+      const progress = Utils.clamp(mag / preset.threshold, 0, 1);
+
+      if (onTilt) {
+        onTilt({
+          nx: smoothX,
+          ny: smoothY,
+          dir: mag > 3 ? dir : null,
+          progress: locked ? 0 : progress,
+          show3d: mode !== 'control',
+          showProgress: mode !== 'visual'
+        });
+      }
+
+      if (mode === 'visual') return;
+
+      if (locked) {
+        if (mag < preset.reset) locked = false;
+        return;
+      }
+
+      const now = performance.now();
+      if (mag < preset.threshold || now - lastMoveAt < preset.cooldown) return;
+
+      locked = true;
+      lastMoveAt = now;
+      onDir(dir);
+    };
+
+    const stop = () => {
+      clearWatchdog();
+      if (!active) return;
+      active = false;
+      locked = false;
+      baseX = null;
+      baseY = null;
+      receivedValid = false;
+      nullCount = 0;
+      window.removeEventListener('deviceorientation', handleOrientation);
+      window.removeEventListener('orientationchange', handleOrientationChange);
+      emitZero();
+    };
+
+    const calibrate = () => {
+      baseX = null;
+      baseY = null;
+      locked = false;
+      emitZero();
+    };
+
+    const enable = async () => {
+      if (!isSupported()) return { ok: false, reason: 'Датчик недоступен в этом браузере' };
+      if (needsPermission()) {
+        try {
+          const state = await window.DeviceOrientationEvent.requestPermission();
+          if (state !== 'granted') return { ok: false, reason: 'Нет доступа к датчику' };
+        } catch (_) {
+          return { ok: false, reason: 'Не удалось запросить доступ' };
+        }
+      }
+      baseX = null;
+      baseY = null;
+      locked = false;
+      receivedValid = false;
+      nullCount = 0;
+      if (!active) {
+        active = true;
+        window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+        window.addEventListener('orientationchange', handleOrientationChange, { passive: true });
+        clearWatchdog();
+        watchdogId = window.setTimeout(() => {
+          if (active && !receivedValid) {
+            stop();
+            if (onNoData) onNoData('Нет сигнала гироскопа (нужен смартфон или планшет)');
+          }
+        }, 1600);
+      }
+      return { ok: true, reason: mode === 'visual' ? 'Активно · 3D-эффект' : 'Активно · наклони устройство' };
+    };
+
+    return Object.freeze({
+      isSupported,
+      isActive: () => active,
+      enable,
+      stop,
+      calibrate,
+      setSensitivity(next) {
+        if (Config.TILT_SENSITIVITIES.includes(next)) sensitivity = next;
+      },
+      setMode(next) {
+        if (Config.TILT_MODES.includes(next)) {
+          mode = next;
+          if (!active || mode === 'control') emitZero();
+        }
+      },
+      getConfig: () => ({ sensitivity, mode })
+    });
+  };
+
   // -------------------------------------------------------------------------
   // L4 · UI & IO — Renderer, InputController, DOMView
   // -------------------------------------------------------------------------
@@ -1423,7 +1817,10 @@
     let selectedCell = null;
     let hintDir = null;
     let hintUntil = 0;
+    let tilt = { nx: 0, ny: 0, dir: null, progress: 0, show3d: false, showProgress: false };
     const popups = [];
+    const motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    const isReducedMotion = () => Boolean(motionQuery && motionQuery.matches);
 
     const getPal = () => (palette === 'oled' ? Config.PALETTES.oled.dark : Config.PALETTES[palette][theme]);
 
@@ -1461,18 +1858,24 @@
       ctx.translate(x + cell / 2, y + cell / 2);
       ctx.scale(scale, scale);
 
-      ctx.shadowColor = pal.shadow;
-      ctx.shadowBlur = value >= 128 ? 12 : 6;
-      ctx.shadowOffsetY = 3;
+      const use3d = tilt.show3d && !isReducedMotion();
+      ctx.shadowColor = value >= 128 ? (value >= 2048 ? pal.accent : style.bg) : pal.shadow;
+      ctx.shadowBlur = value >= 2048 ? 22 : value >= 128 ? 14 : 7;
+      ctx.shadowOffsetX = use3d ? -tilt.nx * 5 : 0;
+      ctx.shadowOffsetY = use3d ? 3 - tilt.ny * 4 : 3;
       ctx.fillStyle = style.bg;
       roundRect(-cell / 2, -cell / 2, cell, cell, rad);
       ctx.fill();
       ctx.shadowColor = 'transparent';
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
 
-      const gloss = ctx.createLinearGradient(0, -cell / 2, 0, cell / 2);
-      gloss.addColorStop(0, 'rgba(255,255,255,0.2)');
+      const gx = use3d ? tilt.nx * cell * 0.45 : 0;
+      const gy = use3d ? tilt.ny * cell * 0.35 : 0;
+      const gloss = ctx.createLinearGradient(-gx, -cell / 2 - gy, gx, cell / 2 + gy);
+      gloss.addColorStop(0, use3d ? 'rgba(255,255,255,0.26)' : 'rgba(255,255,255,0.2)');
       gloss.addColorStop(0.5, 'rgba(255,255,255,0.02)');
-      gloss.addColorStop(1, 'rgba(0,0,0,0.08)');
+      gloss.addColorStop(1, 'rgba(0,0,0,0.09)');
       ctx.fillStyle = gloss;
       roundRect(-cell / 2, -cell / 2, cell, cell, rad);
       ctx.fill();
@@ -1494,7 +1897,7 @@
     const drawHintArrow = (pal, now) => {
       if (!hintDir || now > hintUntil) { hintDir = null; return false; }
       const remain = (hintUntil - now) / Config.HINT_MS;
-      const pulse = Math.sin(now * 0.012) * 5;
+      const pulse = isReducedMotion() ? 0 : Math.sin(now * 0.012) * 5;
       const r = sizePx * 0.17;
 
       ctx.save();
@@ -1538,6 +1941,7 @@
         if (Config.SUPPORTED_SIZES.includes(nextSize)) boardSize = nextSize;
       },
       setSelectedCell: (cell) => { selectedCell = cell; },
+      setTilt: (next) => { tilt = next; },
       showHint: (dir) => { hintDir = dir; hintUntil = performance.now() + Config.HINT_MS; },
       clearHint: () => { hintDir = null; },
       hitTestCell(clientX, clientY) {
@@ -1554,6 +1958,11 @@
         return null;
       },
       startMoveAnim(anims, spawned, scoreGain) {
+        if (isReducedMotion()) {
+          activeAnims = null;
+          activeSpawn = null;
+          return;
+        }
         activeAnims = anims;
         activeSpawn = spawned;
         animStart = performance.now();
@@ -1604,6 +2013,21 @@
               drawTile(pal, tile.value, pos(c), pos(r), cell, isSel ? 1.04 : 1, 1, isSel);
             }
           }
+        }
+
+        if (tilt.showProgress && tilt.dir && tilt.progress > 0.18 && !isReducedMotion()) {
+          const barThick = 4;
+          const barLen = sizePx * (0.18 + 0.56 * tilt.progress);
+          const inset = 6;
+          ctx.save();
+          ctx.globalAlpha = 0.25 + 0.65 * tilt.progress;
+          ctx.fillStyle = pal.accent;
+          if (tilt.dir === 'left') roundRect(inset, (sizePx - barLen) / 2, barThick, barLen, 3);
+          else if (tilt.dir === 'right') roundRect(sizePx - inset - barThick, (sizePx - barLen) / 2, barThick, barLen, 3);
+          else if (tilt.dir === 'up') roundRect((sizePx - barLen) / 2, inset, barLen, barThick, 3);
+          else roundRect((sizePx - barLen) / 2, sizePx - inset - barThick, barLen, barThick, 3);
+          ctx.fill();
+          ctx.restore();
         }
 
         const hintActive = drawHintArrow(pal, now);
@@ -1687,6 +2111,12 @@
 
   const createDOMView = () => {
     const byId = (id) => document.getElementById(id);
+    const makeEl = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
     const el = {
       canvas: byId('board-canvas'),
       frame: byId('board-frame'),
@@ -1700,6 +2130,7 @@
       btnSound: byId('btn-sound'),
       btnTheme: byId('btn-theme'),
       themeBadge: byId('theme-badge'),
+      btnGyro: byId('btn-gyro'),
       btnSettings: byId('btn-settings'),
       btnHammer: byId('btn-hammer'),
       btnSwap: byId('btn-swap'),
@@ -1719,6 +2150,11 @@
       scheduleRow: byId('schedule-row'),
       selDayStart: byId('sel-day-start'),
       selNightStart: byId('sel-night-start'),
+      btnTilt: byId('btn-tilt'),
+      tiltStatus: byId('tilt-status'),
+      gyroModeGroup: byId('gyro-mode-group'),
+      gyroSensGroup: byId('gyro-sens-group'),
+      btnGyroCal: byId('btn-gyro-cal'),
       modalStats: byId('modal-stats'),
       closeStats: byId('close-stats'),
       stCurMax: byId('st-cur-max'),
@@ -1734,11 +2170,13 @@
     };
 
     let statusTimer = null;
+    let scoreBumpTimer = null;
+    let lastShownScore = 0;
 
     // Заполняем селекты расписания один раз
     [el.selDayStart, el.selNightStart].forEach((sel) => {
       for (let h = 0; h < 24; h++) {
-        const opt = Utils.el('option', null, `${Utils.pad2(h)}:00`);
+        const opt = makeEl('option', null, `${Utils.pad2(h)}:00`);
         opt.value = String(h);
         sel.appendChild(opt);
       }
@@ -1764,15 +2202,19 @@
 
       el.status.classList.add('accent');
       el.status.textContent = '';
-      const cancelBtn = Utils.el('button', 'link-btn', 'Отмена');
+      const cancelBtn = makeEl('button', 'link-btn', 'Отмена');
       cancelBtn.type = 'button';
       cancelBtn.addEventListener('click', onCancel);
-      el.status.append(Utils.el('span', null, msg), cancelBtn);
+      el.status.append(makeEl('span', null, msg), cancelBtn);
     };
 
     return Object.freeze({
       canvas: el.canvas,
       frame: el.frame,
+      applyTheme(effective, palette) {
+        document.documentElement.setAttribute('data-theme', effective);
+        document.documentElement.setAttribute('data-palette', palette);
+      },
       isOverlayOpen: () => el.overlay.classList.contains('show'),
       isAnyModalOpen: () => el.modalSettings.classList.contains('show') || el.modalStats.classList.contains('show'),
       openModal(which) {
@@ -1802,6 +2244,12 @@
         el.subtitle.textContent = `${size}×${size} · ${Utils.formatDuration(elapsed)} · ${moves} ходов`;
       },
       syncGame({ size, score, best, elapsed, moves, undoCount, hammers, swaps, tileCount }) {
+        if (score > lastShownScore) {
+          el.score.classList.add('bump');
+          if (scoreBumpTimer !== null) window.clearTimeout(scoreBumpTimer);
+          scoreBumpTimer = window.setTimeout(() => { el.score.classList.remove('bump'); scoreBumpTimer = null; }, 180);
+        }
+        lastShownScore = score;
         el.score.textContent = String(score);
         el.best.textContent = String(best);
         el.subtitle.textContent = `${size}×${size} · ${Utils.formatDuration(elapsed)} · ${moves} ходов`;
@@ -1811,6 +2259,38 @@
         el.cntSwap.textContent = String(swaps);
         el.btnHammer.disabled = hammers <= 0 || tileCount <= 1;
         el.btnSwap.disabled = swaps <= 0 || tileCount < 2;
+      },
+      setBoardTilt3D(nx, ny, enabled) {
+        el.frame.classList.toggle('tilt-3d', enabled);
+        if (!enabled) {
+          el.frame.style.setProperty('--tilt-rx', '0deg');
+          el.frame.style.setProperty('--tilt-ry', '0deg');
+          return;
+        }
+        const rx = (-ny * Config.TILT_MAX_PARALLAX_DEG).toFixed(2);
+        const ry = (nx * Config.TILT_MAX_PARALLAX_DEG).toFixed(2);
+        el.frame.style.setProperty('--tilt-rx', `${rx}deg`);
+        el.frame.style.setProperty('--tilt-ry', `${ry}deg`);
+      },
+      syncTilt({ active, subText, sensitivity, mode }) {
+        el.btnTilt.textContent = active ? 'Вкл' : 'Выкл';
+        el.btnTilt.classList.toggle('primary', active);
+        el.btnTilt.setAttribute('aria-pressed', String(active));
+        el.btnGyro.classList.toggle('active', active);
+        el.btnGyro.setAttribute('aria-pressed', String(active));
+        el.btnGyro.title = active ? 'Гироскоп включён' : 'Гироскоп выключен';
+        el.btnGyroCal.disabled = !active;
+        if (subText) el.tiltStatus.textContent = subText;
+        if (mode) {
+          el.gyroModeGroup.querySelectorAll('[data-gyro-mode]').forEach((b) => {
+            b.classList.toggle('active', b.dataset.gyroMode === mode);
+          });
+        }
+        if (sensitivity) {
+          el.gyroSensGroup.querySelectorAll('[data-gyro-sens]').forEach((b) => {
+            b.classList.toggle('active', b.dataset.gyroSens === sensitivity);
+          });
+        }
       },
       syncSound(on) {
         el.btnSound.classList.toggle('active', on);
@@ -1854,17 +2334,17 @@
 
         el.historyList.textContent = '';
         if (!stats.history.length) {
-          el.historyList.appendChild(Utils.el('div', 'history-empty', 'Пока нет завершённых партий'));
+          el.historyList.appendChild(makeEl('div', 'history-empty', 'Пока нет завершённых партий'));
           return;
         }
         stats.history.forEach((h) => {
-          const row = Utils.el('div', 'history-item');
-          const left = Utils.el('div', 'history-left');
+          const row = makeEl('div', 'history-item');
+          const left = makeEl('div', 'history-left');
           left.append(
-            Utils.el('span', `pill-tag${h.win ? ' win' : ''}`, h.win ? `${h.size}×${h.size} ★` : `${h.size}×${h.size}`),
-            Utils.el('strong', null, `${h.score} очк.`)
+            makeEl('span', `pill-tag${h.win ? ' win' : ''}`, h.win ? `${h.size}×${h.size} ★` : `${h.size}×${h.size}`),
+            makeEl('strong', null, `${h.score} очк.`)
           );
-          row.append(left, Utils.el('div', 'history-right', `плитка ${h.maxTile} · ${Utils.formatDuration(h.duration)}`));
+          row.append(left, makeEl('div', 'history-right', `плитка ${h.maxTile} · ${Utils.formatDuration(h.duration)}`));
           el.historyList.appendChild(row);
         });
       },
@@ -1899,6 +2379,17 @@
         el.selDayStart.addEventListener('change', () => h.onSchedule(el.selDayStart.value, el.selNightStart.value));
         el.selNightStart.addEventListener('change', () => h.onSchedule(el.selDayStart.value, el.selNightStart.value));
         el.btnResetStats.addEventListener('click', h.onResetStats);
+        el.btnTilt.addEventListener('click', h.onToggleTilt);
+        el.btnGyro.addEventListener('click', h.onToggleTilt);
+        el.btnGyroCal.addEventListener('click', h.onGyroCalibrate);
+        el.gyroModeGroup.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-gyro-mode]');
+          if (btn) h.onGyroMode(btn.dataset.gyroMode);
+        });
+        el.gyroSensGroup.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-gyro-sens]');
+          if (btn) h.onGyroSens(btn.dataset.gyroSens);
+        });
       }
     });
   };
@@ -1911,11 +2402,11 @@
     const audio = createAudioService();
     const view = createDOMView();
     const board = createBoardEngine(Config.DEFAULT_SIZE);
+    const statsModel = createStatsModel();
     const renderer = createRenderer(view.canvas);
+    let tilt = null;
 
-    let bests = { 3: 0, 4: 0, 5: 0 };
     let savedBoards = {};
-    let stats = Utils.createEmptyStats();
     let toolMode = null;
     let swapFirst = null;
     let rafId = null;
@@ -1942,9 +2433,10 @@
 
     const theme = createThemeService({
       onChange(st) {
+        view.applyTheme(st.effective, st.palette);
         renderer.setAppearance({ nextTheme: st.effective, nextPalette: st.palette });
         view.syncThemeButton(st);
-        view.syncSettings({ size: board.getSize(), bests, mode: st.mode, palette: st.palette, schedule: st.schedule });
+        view.syncSettings({ size: board.getSize(), bests: statsModel.getBests(), mode: st.mode, palette: st.palette, schedule: st.schedule });
         kick();
       }
     });
@@ -1959,20 +2451,21 @@
         palette: th.palette,
         schedule: th.schedule,
         sound: audio.isEnabled(),
-        bests,
+        gyro: tilt ? tilt.getConfig() : { ...Config.DEFAULT_GYRO },
+        bests: statsModel.getBests(),
         boards: savedBoards,
-        stats
+        stats: statsModel.getStats()
       });
     };
 
     const syncAll = () => {
       const sz = board.getSize();
       const score = board.getScore();
-      if (score > (bests[sz] || 0)) bests[sz] = score;
+      const best = statsModel.updateBest(sz, score);
       view.syncGame({
         size: sz,
         score,
-        best: bests[sz] || 0,
+        best,
         elapsed: board.getElapsed(),
         moves: board.getMoves(),
         undoCount: board.getUndoCount(),
@@ -1981,7 +2474,7 @@
         tileCount: board.getTileCount()
       });
       const th = theme.getState();
-      view.syncSettings({ size: sz, bests, mode: th.mode, palette: th.palette, schedule: th.schedule });
+      view.syncSettings({ size: sz, bests: statsModel.getBests(), mode: th.mode, palette: th.palette, schedule: th.schedule });
     };
 
     const cancelTool = () => {
@@ -1995,25 +2488,14 @@
     const recordGame = (isWin) => {
       if (board.isFinishedRecorded() || board.getMoves() === 0) return;
       board.markFinishedRecorded();
-      const maxTile = board.getMaxTile();
-      stats.gamesPlayed += 1;
-      if (isWin) {
-        stats.wins += 1;
-        stats.winStreak += 1;
-        stats.bestStreak = Math.max(stats.bestStreak, stats.winStreak);
-      } else {
-        stats.winStreak = 0;
-      }
-      stats.bestTile = Math.max(stats.bestTile, maxTile);
-      stats.history.unshift({
+      statsModel.recordGame({
         size: board.getSize(),
         score: board.getScore(),
-        maxTile,
+        maxTile: board.getMaxTile(),
         moves: board.getMoves(),
         duration: board.getElapsed(),
         win: isWin
       });
-      if (stats.history.length > Config.MAX_HISTORY) stats.history.length = Config.MAX_HISTORY;
     };
 
     const showOverlayDelayed = (kind, ms) => {
@@ -2152,9 +2634,8 @@
 
     const start = () => {
       const data = storage.load();
-      bests = data.bests;
+      statsModel.importData({ nextBests: data.bests, nextStats: data.stats });
       savedBoards = data.boards;
-      stats = data.stats;
 
       if (savedBoards[data.size]) board.importState(savedBoards[data.size], data.size);
       else board.reset(data.size);
@@ -2166,6 +2647,28 @@
       renderer.setAppearance({ nextSize: board.getSize(), nextPalette: data.palette });
       theme.start();
       view.syncSound(data.sound);
+
+      tilt = createTiltService({
+        onDir: handleMove,
+        onTilt(t) {
+          view.setBoardTilt3D(t.nx, t.ny, t.show3d);
+          renderer.setTilt(t);
+          kick();
+        },
+        onNoData(reason) {
+          view.setBoardTilt3D(0, 0, false);
+          view.syncTilt({ active: false, subText: reason, ...tilt.getConfig() });
+          view.setStatus(reason, true, 2600);
+        },
+        isPaused: () => document.hidden || view.isAnyModalOpen() || view.isOverlayOpen() || toolMode !== null
+      });
+      tilt.setSensitivity(data.gyro.sensitivity);
+      tilt.setMode(data.gyro.mode);
+      view.syncTilt({
+        active: false,
+        subText: tilt.isSupported() ? 'Наклон для ходов и 3D-параллакс' : 'Датчик недоступен в этом браузере',
+        ...tilt.getConfig()
+      });
 
       view.bind({
         onNew: handleNew,
@@ -2192,11 +2695,11 @@
           if (which === 'stats') {
             view.syncStats({
               current: { maxTile: board.getMaxTile(), moves: board.getMoves(), elapsed: board.getElapsed(), size: board.getSize() },
-              stats
+              stats: statsModel.getStats()
             });
           } else {
             const th = theme.getState();
-            view.syncSettings({ size: board.getSize(), bests, mode: th.mode, palette: th.palette, schedule: th.schedule });
+            view.syncSettings({ size: board.getSize(), bests: statsModel.getBests(), mode: th.mode, palette: th.palette, schedule: th.schedule });
           }
           view.openModal(which);
         },
@@ -2205,14 +2708,45 @@
         onPalette: (p) => { theme.setPalette(p); persist(); },
         onThemeMode: (m) => { theme.setMode(m); persist(); },
         onSchedule: (d, n) => { theme.setSchedule(d, n); persist(); },
+        onToggleTilt: async () => {
+          if (tilt.isActive()) {
+            tilt.stop();
+            view.setBoardTilt3D(0, 0, false);
+            view.syncTilt({ active: false, subText: 'Наклон для ходов и 3D-параллакс', ...tilt.getConfig() });
+            view.setStatus('Гироскоп выключен', false, 1500);
+            return;
+          }
+          const res = await tilt.enable();
+          view.syncTilt({ active: res.ok, subText: res.reason, ...tilt.getConfig() });
+          view.setStatus(res.ok ? 'Гироскоп включён · наклони устройство' : res.reason, true, 2200);
+        },
+        onGyroMode: (m) => {
+          tilt.setMode(m);
+          const cfg = tilt.getConfig();
+          const sub = tilt.isActive()
+            ? (m === 'visual' ? 'Активно · 3D-эффект' : 'Активно · наклони устройство')
+            : undefined;
+          view.syncTilt({ active: tilt.isActive(), subText: sub, ...cfg });
+          persist();
+        },
+        onGyroSens: (s) => {
+          tilt.setSensitivity(s);
+          view.syncTilt({ active: tilt.isActive(), ...tilt.getConfig() });
+          persist();
+        },
+        onGyroCalibrate: () => {
+          if (!tilt.isActive()) return;
+          tilt.calibrate();
+          view.setStatus('Ноль гироскопа откалиброван', true, 1600);
+        },
         onResetStats() {
           if (!resetConfirm) { resetConfirm = true; view.setResetConfirm(true); return; }
           resetConfirm = false;
-          stats = Utils.createEmptyStats();
+          statsModel.resetStats();
           view.setResetConfirm(false);
           view.syncStats({
             current: { maxTile: board.getMaxTile(), moves: board.getMoves(), elapsed: board.getElapsed(), size: board.getSize() },
-            stats
+            stats: statsModel.getStats()
           });
           persist();
         }
